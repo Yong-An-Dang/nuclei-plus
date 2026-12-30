@@ -142,22 +142,30 @@ public class CommonUtil {
         NucleiFrame.frameTabbedPane.setSelectedIndex(1);
     }
 
+    /**
+     * SnakeYAML 2.x defaults to 3 MiB (3145728 code points). Some nuclei templates
+     * are larger than that, so template listing raises the limit for local files.
+     */
+    static final int YAML_CODE_POINT_LIMIT = 64 * 1024 * 1024;
+
     @SneakyThrows
     public static LinkedHashMap getMapFromYaml(String path) {
         if (!Files.exists(Path.of(path))) Files.createFile(Path.of(path));
 
         LinkedHashMap yamlMap = new LinkedHashMap<>();
-        InputStream inputStream;
-        try {
-            inputStream = new FileInputStream(path);
-            // 调基础工具类的方法
-            Yaml yaml = new Yaml();
-            yamlMap = yaml.loadAs(inputStream, LinkedHashMap.class);
+        try (InputStream inputStream = new FileInputStream(path)) {
+            LoaderOptions options = new LoaderOptions();
+            options.setCodePointLimit(YAML_CODE_POINT_LIMIT);
+            Yaml yaml = new Yaml(options);
+            LinkedHashMap loaded = yaml.loadAs(inputStream, LinkedHashMap.class);
+            if (loaded != null) {
+                yamlMap = loaded;
+            }
         } catch (FileNotFoundException e) {
-            e.printStackTrace();
+            log.warn("YAML file not found: {}", path);
         } catch (Exception exception) {
-            // 自动跳过格式不正确的模板
-            exception.printStackTrace();
+            // Skip malformed or still-oversized templates, but keep the path in the log.
+            log.warn("Skip YAML {}: {}", path, exception.getMessage());
         }
         return yamlMap;
     }
