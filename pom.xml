@@ -43,12 +43,12 @@
         <snakeyaml-version>2.2</snakeyaml-version>
         <commons-io-version>2.11.0</commons-io-version>
 
-        <junit-jupiter-version>RELEASE</junit-jupiter-version>
+        <junit-jupiter-version>5.10.2</junit-jupiter-version>
 
         <jcolor-version>5.5.1</jcolor-version>
         <hutool-version>5.8.25</hutool-version>
 
-        <lombok-version>1.18.24</lombok-version>
+        <lombok-version>1.18.36</lombok-version>
 
         <feign-core-version>13.3</feign-core-version>
 
@@ -281,6 +281,12 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
             </plugin>
         </plugins>
 

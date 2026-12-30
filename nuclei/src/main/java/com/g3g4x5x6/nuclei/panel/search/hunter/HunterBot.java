@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.g3g4x5x6.nuclei.ultils.DialogUtil;
+import com.g3g4x5x6.nuclei.ultils.L;
 import com.g3g4x5x6.nuclei.NucleiConfig;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.OkHttpClient;
@@ -24,7 +25,7 @@ public class HunterBot extends HunterVo {
             apiUrl = NucleiConfig.getProperty("nuclei.hunter.api");
         }
         if (NucleiConfig.getProperty("nuclei.hunter.key") == null || NucleiConfig.getProperty("nuclei.hunter.key").strip().equals("")) {
-            DialogUtil.warn("请配置有效密钥");
+            DialogUtil.warn(L.M("search.warn.secret", "请配置有效密钥"));
         } else {
             secret = NucleiConfig.getProperty("nuclei.hunter.key");
         }

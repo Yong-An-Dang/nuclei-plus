@@ -12,6 +12,7 @@ import com.g3g4x5x6.nuclei.panel.console.ConsolePanel;
 import com.g3g4x5x6.nuclei.panel.tab.RunningPanel;
 import com.g3g4x5x6.nuclei.ultils.CommonUtil;
 import com.g3g4x5x6.nuclei.ultils.DialogUtil;
+import com.g3g4x5x6.nuclei.ultils.L;
 import com.g3g4x5x6.nuclei.ultils.ProjectUtil;
 import lombok.extern.slf4j.Slf4j;
 
@@ -40,8 +41,8 @@ public class Fofa extends JPanel {
     private JToolBar toolBar;
     private final JTextField inputField = new JTextField();
     private final JTextField searchField = new JTextField();
-    private JButton predBtn = new JButton("上一页");
-    private JButton nextBtn = new JButton("下一页");
+    private JButton predBtn = new JButton(L.M("search.btn.prev", "上一页"));
+    private JButton nextBtn = new JButton(L.M("search.btn.next", "下一页"));
     private JButton pageLabel = new JButton("1");
     private String page = "1";
     private int size = 0; // 查询总数量
@@ -69,7 +70,7 @@ public class Fofa extends JPanel {
     public Fofa() {
         this.setLayout(new BorderLayout());
         this.title = "Fofa";
-        this.tips = "Fofa 网络空间搜索引擎";
+        this.tips = L.M("search.fofa.tips", "Fofa 网络空间搜索引擎");
         this.icon = new FlatSVGIcon("icons/inlayGlobe.svg");
 
         initToolBar();
@@ -94,7 +95,7 @@ public class Fofa extends JPanel {
                 KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, false),
                 JComponent.WHEN_FOCUSED);
 
-        statusBtn.setToolTipText("搜素状态提示灯");
+        statusBtn.setToolTipText(L.M("search.status.tip", "搜索状态提示灯"));
 
         predBtn.setSelected(true);
         predBtn.addActionListener(new AbstractAction() {
@@ -111,20 +112,20 @@ public class Fofa extends JPanel {
 
         pageLabel.setEnabled(false);
         pageLabel.setSelected(true);
-        pageLabel.setToolTipText("当前在第 " + page + " 页，双击跳转指定页数（不能超出API限制）");
+        pageLabel.setToolTipText(L.M("search.page.tip", new Object[]{page}));
         pageLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
                     if (!inputField.getText().strip().equals("") && size > 100){
                         int pages = size / 100 + 1;
-                        String page = DialogUtil.input(pageLabel, String.format("搜索结果总数量：%s，总页数：%s\n请输入跳转页数：", size, size / 100 + 1));
+                        String page = DialogUtil.input(pageLabel, L.M("search.page.jump", new Object[]{size, size / 100 + 1}));
                         if (page == null || Integer.parseInt(page) > pages)
-                            DialogUtil.warn("输入超出范围");
+                            DialogUtil.warn(L.M("search.warn.page.range", "输入超出范围"));
                         else
                             search(page);
                     } else {
-                        DialogUtil.warn("请输入查询参数，并确保进行一次查询！！！");
+                        DialogUtil.warn(L.M("search.warn.query.first", "请输入查询参数，并确保进行一次查询！！！"));
                     }
                 }
             }
@@ -203,7 +204,7 @@ public class Fofa extends JPanel {
                     page = p;
                     pageLabel.setText(page);
                 } else {
-                    DialogUtil.warn("出现错误，返回为空，可能已超出查询限制！！！");
+                    DialogUtil.warn(L.M("search.warn.empty", "出现错误，返回为空，可能已超出查询限制！！！"));
                 }
             } catch (IOException ex) {
                 log.error(ex.getMessage());
@@ -254,8 +255,8 @@ public class Fofa extends JPanel {
     private JPopupMenu createPopupMenu() {
         JPopupMenu popupMenu = new JPopupMenu();
 
-        JMenuItem openUrlItem = new JMenuItem("打开URL");
-        openUrlItem.setToolTipText("打开选中的第一行的URL");
+        JMenuItem openUrlItem = new JMenuItem(L.M("search.menu.open.url", "打开URL"));
+        openUrlItem.setToolTipText(L.M("search.menu.open.url.tip", "打开选中的第一行的URL"));
         openUrlItem.addActionListener(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -270,7 +271,7 @@ public class Fofa extends JPanel {
             }
         });
 
-        JMenu applyGroupMenu = new JMenu("扫描自定义分组模板");
+        JMenu applyGroupMenu = new JMenu(L.M("search.menu.scan.group", "扫描自定义分组模板"));
         LinkedHashMap<String, Object> groupMap = CommonUtil.loadGroupByMap();
         if (groupMap != null) {
             for (String key : groupMap.keySet()) {
@@ -298,8 +299,8 @@ public class Fofa extends JPanel {
             }
         }
 
-        JMenuItem addTargetItem = new JMenuItem("追加到全局目标");
-        addTargetItem.setToolTipText("追加到 Target 面板");
+        JMenuItem addTargetItem = new JMenuItem(L.M("search.menu.add.target", "追加到全局目标"));
+        addTargetItem.setToolTipText(L.M("search.menu.add.target.tip", "追加到 Target 面板"));
         addTargetItem.addActionListener(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {

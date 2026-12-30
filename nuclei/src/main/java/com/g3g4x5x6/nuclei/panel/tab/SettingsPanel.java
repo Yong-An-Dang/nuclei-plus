@@ -48,13 +48,13 @@ public class SettingsPanel extends JPanel {
         tabbedPane = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
 
         JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem closeTabMenuItem = new JMenuItem("删除配置");
+        JMenuItem closeTabMenuItem = new JMenuItem(L.M("tab.panel.settings.delete", "删除配置"));
         closeTabMenuItem.addActionListener(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 int tabIndex = tabbedPane.getSelectedIndex();
                 if (tabIndex != 0) {
-                    if (DialogUtil.yesOrNo(tabbedPane, "是否确认删除该配置？") == JOptionPane.YES_OPTION){
+                    if (DialogUtil.yesOrNo(tabbedPane, L.M("tab.panel.settings.delete.confirm", "是否确认删除该配置？")) == JOptionPane.YES_OPTION){
                         // 删除配置
                         String configName = tabbedPane.getTitleAt(tabIndex);
                         try {
@@ -68,8 +68,8 @@ public class SettingsPanel extends JPanel {
                 }
             }
         });
-        JMenuItem resetTabMenuItem = new JMenuItem("重置配置");
-        resetTabMenuItem.setToolTipText("重置选中的配置为最新保存的状态");
+        JMenuItem resetTabMenuItem = new JMenuItem(L.M("tab.panel.settings.reset", "重置配置"));
+        resetTabMenuItem.setToolTipText(L.M("tab.panel.settings.reset.tip", "重置选中的配置为最新保存的状态"));
         resetTabMenuItem.addActionListener(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {

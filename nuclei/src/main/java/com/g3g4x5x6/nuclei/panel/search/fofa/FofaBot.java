@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.g3g4x5x6.nuclei.ultils.DialogUtil;
+import com.g3g4x5x6.nuclei.ultils.L;
 import com.g3g4x5x6.nuclei.NucleiConfig;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.OkHttpClient;
@@ -26,12 +27,12 @@ public class FofaBot extends FofaVo {
             apiUrl = NucleiConfig.getProperty("nuclei.fofa.api");
         }
         if (NucleiConfig.getProperty("nuclei.fofa.email") == null || NucleiConfig.getProperty("nuclei.fofa.email").strip().equals("")) {
-            DialogUtil.warn("请配置有效邮箱");
+            DialogUtil.warn(L.M("search.warn.email", "请配置有效邮箱"));
         } else {
             email = NucleiConfig.getProperty("nuclei.fofa.email");
         }
         if (NucleiConfig.getProperty("nuclei.fofa.secret") == null || NucleiConfig.getProperty("nuclei.fofa.secret").strip().equals("")) {
-            DialogUtil.warn("请配置有效密钥");
+            DialogUtil.warn(L.M("search.warn.secret", "请配置有效密钥"));
         } else {
             secret = NucleiConfig.getProperty("nuclei.fofa.secret");
         }

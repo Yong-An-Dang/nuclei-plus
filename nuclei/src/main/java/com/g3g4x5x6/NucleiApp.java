@@ -5,6 +5,7 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.g3g4x5x6.nuclei.DefaultTrayIcon;
 import com.g3g4x5x6.nuclei.NucleiFrame;
 import com.g3g4x5x6.nuclei.ultils.CheckUtil;
+import com.g3g4x5x6.nuclei.ultils.L;
 import com.g3g4x5x6.nuclei.NucleiConfig;
 import com.g3g4x5x6.nuclei.ultils.os.OsInfoUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -52,12 +53,12 @@ public class NucleiApp {
     }
 
     public static void main(String[] args) {
-        // For Debug
-        String localeStr = NucleiConfig.getProperty("nuclei.locale");
-        if (!localeStr.isBlank()) Locale.setDefault(new Locale(localeStr.split("_")[0], localeStr.split("_")[1]));
+        // Apply configured locale before any UI strings are resolved
+        applyConfiguredLocale();
 
         // 检查运行环境
         CheckUtil.checkEnv();
+        CheckUtil.checkNucleiCli();
 
         // 加载主题
         initFlatLaf();
@@ -78,6 +79,29 @@ public class NucleiApp {
         StartupFrame.setup();
     }
 
+    
+    /**
+     * Read nuclei.locale from config (zh_CN / en_US / blank=system) and reload i18n bundle.
+     */
+    public static void applyConfiguredLocale() {
+        try {
+            String localeStr = NucleiConfig.getProperty("nuclei.locale");
+            if (localeStr != null && !localeStr.isBlank()) {
+                String[] parts = localeStr.trim().split("[_-]");
+                if (parts.length >= 2) {
+                    L.setLocale(new Locale(parts[0], parts[1]));
+                } else if (parts.length == 1) {
+                    L.setLocale(new Locale(parts[0]));
+                }
+            } else {
+                L.reload();
+            }
+        } catch (Exception e) {
+            log.warn("Failed to apply locale: {}", e.getMessage());
+            L.reload();
+        }
+    }
+
     public static void createGUI() {
         // 初始化日志配置
         initLogger();
@@ -86,7 +110,7 @@ public class NucleiApp {
             // 设置使用系统菜单栏（macOS）
             System.setProperty("apple.laf.useScreenMenuBar", "true");
             // 设置菜单栏的名字（显示在屏幕左上角 Apple 图标旁边）
-            System.setProperty("com.apple.mrj.application.apple.menu.about.name", "我的应用");
+            System.setProperty("com.apple.mrj.application.apple.menu.about.name", L.M("app.title", "nuclei-plus"));
         }
 
         // 启动程序

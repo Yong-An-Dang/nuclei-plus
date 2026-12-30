@@ -17,8 +17,19 @@ Nuclei 提供对各种协议的扫描，包括 TCP、DNS、HTTP、SSL、File、W
 - [x] 支持配置管理
 - [x] 支持模板管理
 - [x] 支持模板编辑
-- [x] 支持国际化，默认 `zh`
+- [x] 支持国际化，默认 `zh_CN`（设置 → 界面语言可切换 `en_US`）
+- [x] 适配 ProjectDiscovery nuclei 命令行 **v3.11.1**（config.yaml / 参数兼容）
 - [x] 支持多种网络空间引擎接口搜索
+
+#### Nuclei 命令行
+
+请安装 [ProjectDiscovery nuclei](https://github.com/projectdiscovery/nuclei/releases) **v3.11.1+**（需 v3.x），并将可执行文件放入 `PATH` 或 `nuclei.bin.path`（默认 `~/.nuclei-plus/bin/`）。
+
+本项目跟进的重要变更：
+
+- `-json` 已移除 → 使用 `-jsonl` / 配置项 `jsonl`
+- 建议用 `omit-raw` 替代已弃用的 `include-rr`
+- 内置 `config.yaml` 注释中补充了 `code`、`headless`、`dast`、`json-export` 等新选项说明
 
 #### 编译
 
@@ -30,7 +41,7 @@ mvn install:install-file -Dfile=libs/jediterm-core-3.44-SNAPSHOT.jar -DgroupId=c
 mvn install:install-file -Dfile=libs/jediterm-ui-3.44-SNAPSHOT.jar -DgroupId=com.jediterm  -DartifactId=jediterm-ui -Dversion=3.44-SNAPSHOT -Dpackaging=jar
 
 # set a new version
-mvn versions:set -DnewVersion=7.5.11
+mvn versions:set -DnewVersion=7.5.18
 
 # package
 mvn clean package -DskipTests -Dproject.build.sourceEncoding=UTF-8

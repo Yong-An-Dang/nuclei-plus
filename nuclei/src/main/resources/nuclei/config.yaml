@@ -50,7 +50,7 @@
 #tl: false
 
 # allowed domain list to load remote templates from
-#remote-template-domain: 
+# REMOVED/renamed in recent nuclei - was remote-template-domain: 
 
 # templates to run based on authors (comma-separated, file)
 #author: []
@@ -109,11 +109,16 @@ store-resp: false
 # disable output content coloring (ansi escape codes)
 #no-color: false
 
-# write output in jsonl(ines) format
-#json: false
+# write output in JSONL(ines) format (nuclei v3+: -jsonl; -json was removed)
+#jsonl: false
 
-# include request/response pairs in the jsonl output (for findings only)
-#include-rr: false
+# include request/response pairs (DEPRECATED: prefer omit-raw)
+# include-rr defaults to true in nuclei v3; use omit-raw: true to exclude
+#include-rr: true
+# omit request/response pairs in JSON/JSONL/Markdown/PDF outputs
+#omit-raw: false
+# omit encoded template in JSON/JSONL output
+#omit-template: false
 
 # disable printing result metadata in cli output
 #no-meta: false
@@ -191,7 +196,7 @@ store-resp: false
 #sni: 
 
 # sandbox nuclei for safe templates execution
-#sandbox: false
+# REMOVED in nuclei v3 - do not use: sandbox: false
 
 # network interface to use for network scan
 #interface: 
@@ -203,7 +208,7 @@ store-resp: false
 #source-ip: 
 
 # override the default config path ($home/.config)
-#config-directory: 
+# REMOVED in nuclei v3 - do not use: config-directory: 
 
 # max response size to read in bytes
 #response-size-read: 10485760
@@ -248,7 +253,7 @@ store-resp: false
 #uncover-limit: 100
 
 # delay between uncover query requests in seconds (0 to disable)
-#uncover-delay: 1
+# REMOVED in nuclei v3 - do not use: uncover-delay: 1
 
 # maximum number of requests to send per second
 #rate-limit: 150
@@ -389,7 +394,8 @@ store-resp: false
 #stats-interval: 5
 
 # expose nuclei metrics on a port
-#metrics: false
+# metrics boolean removed; use metrics-port (default 9092)
+#metrics-port: 9092
 
 # port to expose nuclei metrics on
 #metrics-port: 9092
@@ -404,13 +410,52 @@ store-resp: false
 #cloud-api-key: 
 
 # list previous cloud scans
-#list-scan: false
+# REMOVED in nuclei v3 - do not use: list-scan: false
 
 # disable scan/output storage on cloud
-#no-store: false
+# REMOVED in nuclei v3 - do not use: no-store: false
 
 # delete scan/output on cloud by scan id
-#delete-scan: 
+# REMOVED in nuclei v3 - do not use: delete-scan: 
 
 # display scan output by scan id
-#scan-output: 
+# REMOVED in nuclei v3 - do not use: scan-output:
+
+# --- nuclei-plus notes: aligned with ProjectDiscovery nuclei v3.11.1 ---
+# Removed / unsupported in v3 CLI (do not uncomment): json, sandbox, config-directory,
+# uncover-delay, metrics (use metrics-port), legacy cloud-* scan store flags.
+# Prefer: jsonl, json-export, jsonl-export, omit-raw, omit-template, input-mode,
+# code, headless, dast, profile, disable-unsigned-templates.
+
+# mode of input file (list, burp, jsonl, yaml, openapi, swagger)
+#input-mode: list
+
+# file to export results in JSON format
+#json-export: 
+
+# file to export results in JSONL(ine) format
+#jsonl-export: 
+
+# enable loading code protocol-based templates
+#code: false
+
+# enable templates that require headless browser support
+#headless: false
+
+# enable / run dast (fuzz) nuclei templates (-fuzz is deprecated alias)
+#dast: false
+
+# template profile config file to run
+#profile: 
+
+# disable running unsigned templates or templates with mismatched signature
+#disable-unsigned-templates: false
+
+# enable loading self-contained templates
+#enable-self-contained: false
+
+# enable loading global matchers templates
+#enable-global-matchers: false
+
+# enable loading file templates
+#file: false
