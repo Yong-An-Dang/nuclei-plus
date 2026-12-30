@@ -78,6 +78,10 @@ public class NucleiFrame extends JFrame {
 
     private void initStatusBar() {
         this.add(statusBar, BorderLayout.SOUTH);
+        try {
+            statusBar.setLabel(NucleiVersionUtil.statusMessage());
+        } catch (Exception ignored) {
+        }
     }
 
     private void initMenuBar() {
@@ -89,8 +93,8 @@ public class NucleiFrame extends JFrame {
         menuBar.add(winMenu);
         menuBar.add(aboutMenu);
 
-        runMenu.add(new JMenuItem("敬请期待"));
-        pluginMenu.add(new JMenuItem("敬请期待"));
+        runMenu.add(new JMenuItem(L.M("bar.menu.coming.soon", "敬请期待")));
+        pluginMenu.add(new JMenuItem(L.M("bar.menu.coming.soon", "敬请期待")));
 
         winMenu.add(new CyberSearchAction(L.M("bar.menu.window.cyber.search", "网络空间搜索")));
         winMenu.addSeparator();
@@ -300,6 +304,19 @@ public class NucleiFrame extends JFrame {
         settingsMenu.addSeparator();
         settingsMenu.add(projectItem);
 
+        JMenu languageMenu = new JMenu(L.M("bar.menu.setting.language", "界面语言"));
+        JMenuItem langZh = new JMenuItem(L.M("bar.menu.setting.language.zh", "简体中文"));
+        langZh.addActionListener(e -> switchLanguage("zh_CN"));
+        JMenuItem langEn = new JMenuItem(L.M("bar.menu.setting.language.en", "English"));
+        langEn.addActionListener(e -> switchLanguage("en_US"));
+        JMenuItem langSys = new JMenuItem(L.M("bar.menu.setting.language.system", "跟随系统"));
+        langSys.addActionListener(e -> switchLanguage(""));
+        languageMenu.add(langZh);
+        languageMenu.add(langEn);
+        languageMenu.add(langSys);
+        settingsMenu.add(languageMenu);
+
+
         JMenuItem supportItem = new JMenuItem(L.M("bar.menu.about.support"));
         supportItem.setToolTipText("https://yong-an-dang.github.io/nuclei-plus/");
         supportItem.setIcon(new FlatSVGIcon("icons/cwmInvite.svg"));
@@ -341,6 +358,32 @@ public class NucleiFrame extends JFrame {
 
     }
 
+    
+    private void switchLanguage(String localeTag) {
+        try {
+            NucleiConfig.setProperty("nuclei.locale", localeTag == null ? "" : localeTag);
+            NucleiConfig.saveSettingsProperties(false);
+            if (localeTag == null || localeTag.isBlank()) {
+                // Cleared override; full effect after restart when JVM picks OS locale again
+                L.reload();
+            } else {
+                String[] parts = localeTag.split("[_-]");
+                if (parts.length >= 2) {
+                    L.setLocale(new java.util.Locale(parts[0], parts[1]));
+                } else {
+                    L.setLocale(new java.util.Locale(parts[0]));
+                }
+            }
+            String label = localeTag == null || localeTag.isBlank()
+                    ? L.M("bar.menu.setting.language.system", "跟随系统")
+                    : localeTag;
+            DialogUtil.info(L.M("bar.menu.setting.language.restart", new Object[]{label}));
+            statusBar.setLabel(NucleiVersionUtil.statusMessage());
+        } catch (Exception ex) {
+            DialogUtil.error(ex.getMessage());
+        }
+    }
+
     private void initToolBar() {
         JToolBar toolBar = new JToolBar();
         toolBar.setFloatable(false);
@@ -367,7 +410,7 @@ public class NucleiFrame extends JFrame {
                                     NucleiFrame.frameTabbedPane.setSelectedIndex(3);
                                     RunningPanel.tabbedPane.setSelectedComponent(consolePanels.get(title));
                                 } else {
-                                    JOptionPane.showMessageDialog(NucleiApp.nuclei, "请先填写扫描目标", "警告", JOptionPane.WARNING_MESSAGE);
+                                    DialogUtil.warn(L.M("scan.warn.no.target", "请先填写扫描目标"));
                                     CommonUtil.goToTarget();
                                 }
                             }
@@ -386,7 +429,7 @@ public class NucleiFrame extends JFrame {
                         NucleiFrame.frameTabbedPane.setSelectedIndex(3);
                         RunningPanel.tabbedPane.setSelectedComponent(consolePanel);
                     } else {
-                        JOptionPane.showMessageDialog(NucleiApp.nuclei, "请先填写扫描目标", "警告", JOptionPane.WARNING_MESSAGE);
+                        DialogUtil.warn(L.M("scan.warn.no.target", "请先填写扫描目标"));
                         CommonUtil.goToTarget();
                     }
                 }
@@ -411,7 +454,7 @@ public class NucleiFrame extends JFrame {
                     NucleiFrame.frameTabbedPane.setSelectedIndex(3);
                     RunningPanel.tabbedPane.setSelectedComponent(consolePanel);
                 } else {
-                    JOptionPane.showMessageDialog(NucleiApp.nuclei, "请先填写扫描目标", "警告", JOptionPane.WARNING_MESSAGE);
+                    DialogUtil.warn(L.M("scan.warn.no.target", "请先填写扫描目标"));
                     CommonUtil.goToTarget();
                 }
             }
@@ -435,7 +478,7 @@ public class NucleiFrame extends JFrame {
                     NucleiFrame.frameTabbedPane.setSelectedIndex(3);
                     RunningPanel.tabbedPane.setSelectedComponent(consolePanel);
                 } else {
-                    JOptionPane.showMessageDialog(NucleiApp.nuclei, "请先填写扫描目标", "警告", JOptionPane.WARNING_MESSAGE);
+                    DialogUtil.warn(L.M("scan.warn.no.target", "请先填写扫描目标"));
                     CommonUtil.goToTarget();
                 }
             }
@@ -617,7 +660,7 @@ public class NucleiFrame extends JFrame {
                             NucleiFrame.frameTabbedPane.setSelectedIndex(3);
                             RunningPanel.tabbedPane.setSelectedComponent(consolePanel);
                         } else {
-                            JOptionPane.showMessageDialog(NucleiApp.nuclei, "请先填写扫描目标", "警告", JOptionPane.WARNING_MESSAGE);
+                            DialogUtil.warn(L.M("scan.warn.no.target", "请先填写扫描目标"));
                             CommonUtil.goToTarget();
                         }
 

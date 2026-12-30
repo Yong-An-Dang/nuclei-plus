@@ -2,6 +2,7 @@ package com.g3g4x5x6.nuclei;
 
 import com.g3g4x5x6.nuclei.ultils.CheckUtil;
 import com.g3g4x5x6.nuclei.ultils.DialogUtil;
+import com.g3g4x5x6.nuclei.ultils.L;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
@@ -22,18 +23,20 @@ public class NucleiConfig {
     }
 
     private static Properties loadProperties() {
-        // 检查运行环境
+        // 检查程序工作目录
         CheckUtil.checkEnv();
 
         // 初始化应用配置
         if (!Files.exists(Path.of(NucleiConfig.getPropertiesPath()))) {
             try {
                 InputStream nucleiIn = NucleiFrame.class.getClassLoader().getResourceAsStream("nuclei.properties");
-                assert nucleiIn != null;
-
-                Files.copy(nucleiIn, Path.of(NucleiConfig.getPropertiesPath()));
+                if (nucleiIn == null) {
+                    log.error("classpath resource nuclei.properties is missing");
+                } else {
+                    Files.copy(nucleiIn, Path.of(NucleiConfig.getPropertiesPath()));
+                }
             } catch (IOException e) {
-                e.fillInStackTrace();
+                log.error("Failed to initialize nuclei.properties: {}", e.getMessage());
             }
         }
 
@@ -42,8 +45,9 @@ public class NucleiConfig {
         try {
             InputStreamReader inputStream = new InputStreamReader(new FileInputStream(NucleiConfig.getPropertiesPath()), StandardCharsets.UTF_8);
             properties.load(inputStream);
-        } catch (Exception ignored) {
-
+            inputStream.close();
+        } catch (Exception e) {
+            log.debug("load properties: {}", e.getMessage());
         }
         return properties;
     }
@@ -55,6 +59,9 @@ public class NucleiConfig {
     public static String getProperty(String key) {
         String[] vars = new String[]{"{home}#" + getHomePath(), "{workspace}#" + getWorkPath(),};
         String value = properties.getProperty(key);
+        if (value == null) {
+            return "";
+        }
         for (String var : vars) {
             if (value.contains(var.split("#")[0])) {
                 value = value.replace(var.split("#")[0], var.split("#")[1]);
@@ -76,7 +83,6 @@ public class NucleiConfig {
                     workPath = tmpPath;
                 }
             } catch (IOException e) {
-                e.fillInStackTrace();
                 log.error(e.getMessage());
             }
         }
@@ -92,27 +98,61 @@ public class NucleiConfig {
     }
 
     public static void setProperty(String key, String value) {
-        if (value.startsWith(getHomePath().replace("\\", "/")))
-            NucleiConfig.properties.setProperty(key, "{home}" + value.replace(getHomePath().replace("\\", "/"), ""));
-        else NucleiConfig.properties.setProperty(key, value);
+        if (value == null) {
+            value = "";
+        }
+        String home = getHomePath().replace("\\", "/");
+        String normalized = value.replace("\\", "/");
+        if (!normalized.isEmpty() && normalized.startsWith(home)) {
+            NucleiConfig.properties.setProperty(key, "{home}" + normalized.replace(home, ""));
+        } else {
+            NucleiConfig.properties.setProperty(key, value);
+        }
     }
 
     public static void saveSettingsProperties() {
+        saveSettingsProperties(true);
+    }
+
+    /**
+     * Persist in-memory properties back to nuclei.properties while preserving comments/order.
+     *
+     * @param showDialog whether to show a success/error dialog
+     */
+    public static void saveSettingsProperties(boolean showDialog) {
         try {
             StringBuilder settingsText = new StringBuilder();
             BufferedReader reader = new BufferedReader(new FileReader(getPropertiesPath()));
             String line;
+            boolean localeSeen = false;
             while ((line = reader.readLine()) != null) {
                 if (!line.startsWith("#") && !line.isBlank()) {
-                    String key = line.strip().split("=")[0];
-                    line = key + "=" + (NucleiConfig.properties.getProperty(key) != null ? NucleiConfig.properties.getProperty(key) : line.strip().split("=")[1]);
+                    String key = line.strip().split("=", 2)[0];
+                    String current = NucleiConfig.properties.getProperty(key);
+                    if (current != null) {
+                        line = key + "=" + current;
+                    }
+                    if ("nuclei.locale".equals(key)) {
+                        localeSeen = true;
+                    }
                 }
                 settingsText.append(line).append("\n");
             }
+            reader.close();
+            // Ensure nuclei.locale exists when set at runtime on older config files
+            if (!localeSeen && NucleiConfig.properties.getProperty("nuclei.locale") != null) {
+                settingsText.append("nuclei.locale=").append(NucleiConfig.properties.getProperty("nuclei.locale")).append("\n");
+            }
             Files.write(Path.of(getPropertiesPath()), settingsText.toString().getBytes(StandardCharsets.UTF_8));
-            DialogUtil.info("保存配置成功!");
+            if (showDialog) {
+                DialogUtil.info(L.M("config.save.ok", "保存配置成功!"));
+            }
         } catch (Exception e) {
-            DialogUtil.error("保存配置失败：" + e.getMessage());
+            if (showDialog) {
+                DialogUtil.error(L.M("config.save.fail", "保存配置失败：") + e.getMessage());
+            } else {
+                log.error("保存配置失败：{}", e.getMessage());
+            }
         }
     }
 }

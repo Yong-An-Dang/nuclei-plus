@@ -21,7 +21,8 @@ Functional enhancement based on nuclei
 - [x] Support configuration management
 - [x] Support template management
 - [x] Support template editing
-- [x] Support internationalization, default `zh_CN`
+- [x] Support internationalization, default `zh_CN` (English `en_US` via Settings → Language)
+- [x] Adapted for ProjectDiscovery nuclei CLI **v3.11.1** (config.yaml / flag compatibility)
 - [x] Support multiple network space engine interface search
 
 #### Build

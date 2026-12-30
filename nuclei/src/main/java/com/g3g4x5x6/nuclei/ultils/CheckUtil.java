@@ -33,4 +33,17 @@ public class CheckUtil {
             }
         }
     }
+
+    /**
+     * Probe nuclei CLI once at startup and log a localized status line.
+     * Does not block UI if nuclei is missing.
+     */
+    public static void checkNucleiCli() {
+        try {
+            String status = NucleiVersionUtil.statusMessage();
+            log.info(status);
+        } catch (Exception e) {
+            log.debug("nuclei CLI check skipped: {}", e.getMessage());
+        }
+    }
 }

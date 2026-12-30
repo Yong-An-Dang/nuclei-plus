@@ -2,6 +2,7 @@ package com.g3g4x5x6.nuclei.panel.dialog;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import com.g3g4x5x6.nuclei.NucleiConfig;
+import com.g3g4x5x6.nuclei.ultils.L;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -22,7 +23,7 @@ public class WaitDialog extends JDialog {
         progressBar.setIndeterminate(true);
 
         JToolBar toolBar = new JToolBar();
-        toolBar.setBorder(new TitledBorder("主程序加载中..."));
+        toolBar.setBorder(new TitledBorder(L.M("dialog.wait.loading", "主程序加载中...")));
         toolBar.add(progressBar);
 
         this.add(toolBar);
