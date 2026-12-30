@@ -26,6 +26,7 @@ public class DefaultTrayIcon extends TrayIcon {
         dialog.setUndecorated(true);
         dialog.setPreferredSize(new Dimension(1, 1));
         dialog.setSize(new Dimension(1, 1));
+        dialog.setAlwaysOnTop(true);
 
         // 设置系统图标大小为自动调整
         this.setImageAutoSize(true);
@@ -38,17 +39,13 @@ public class DefaultTrayIcon extends TrayIcon {
 
                 // 鼠标右键在组件上释放时调用，显示弹出菜单
                 if (e.getButton() == MouseEvent.BUTTON3 && popupMenu != null) {
-
-                    // 获取 右键菜单大小
                     Dimension size = popupMenu.getPreferredSize();
-                    log.debug(size.toString());
+                    Point pointer = pointerOnScreen(e);
+                    Point location = menuLocation(pointer, size, usableScreenBounds(pointer));
 
-                    // 设置dialog的显示位置
-                    dialog.setLocation(e.getX(), (int) (e.getY() - size.getHeight()));
+                    log.debug("tray menu pointer={}, size={}, location={}", pointer, size, location);
+                    dialog.setLocation(location);
                     dialog.setVisible(true);
-
-                    log.debug("X:" + e.getX() + ":" + "Y:" + e.getY());
-                    // 显示弹出菜单 popupMenu
                     popupMenu.show(dialog, 0, 0);
                 }
             }
@@ -72,5 +69,84 @@ public class DefaultTrayIcon extends TrayIcon {
             }
         });
 
+    }
+
+    /**
+     * TrayIcon mouse events are not delivered by a Swing component, so
+     * {@link MouseEvent#getX()} / {@link MouseEvent#getY()} can be relative to
+     * the icon and land near the screen origin. Prefer the pointer's screen
+     * location, then the event's screen location.
+     */
+    static Point pointerOnScreen(MouseEvent e) {
+        try {
+            PointerInfo info = MouseInfo.getPointerInfo();
+            if (info != null && info.getLocation() != null) {
+                return info.getLocation();
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            return e.getLocationOnScreen();
+        } catch (Exception ignored) {
+        }
+        return new Point(e.getX(), e.getY());
+    }
+
+    static Rectangle usableScreenBounds(Point pointer) {
+        GraphicsConfiguration gc = null;
+        for (GraphicsDevice device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+            GraphicsConfiguration candidate = device.getDefaultConfiguration();
+            if (candidate.getBounds().contains(pointer)) {
+                gc = candidate;
+                break;
+            }
+        }
+        if (gc == null) {
+            gc = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+        }
+        Rectangle bounds = gc.getBounds();
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(gc);
+        return new Rectangle(
+                bounds.x + insets.left,
+                bounds.y + insets.top,
+                bounds.width - insets.left - insets.right,
+                bounds.height - insets.top - insets.bottom
+        );
+    }
+
+    /**
+     * Place the menu next to the pointer and keep it inside the usable screen.
+     * Open upward when the pointer is in the lower half, which is the usual tray position.
+     */
+    static Point menuLocation(Point pointer, Dimension menuSize, Rectangle usable) {
+        int width = Math.max(menuSize.width, 1);
+        int height = Math.max(menuSize.height, 1);
+
+        int x = pointer.x;
+        if (x + width > usable.x + usable.width) {
+            x = pointer.x - width;
+        }
+        if (x < usable.x) {
+            x = usable.x;
+        }
+        if (x + width > usable.x + usable.width) {
+            x = usable.x + usable.width - width;
+        }
+
+        boolean openUp = pointer.y >= usable.y + usable.height / 2;
+        int y = openUp ? pointer.y - height : pointer.y;
+        if (y < usable.y) {
+            y = pointer.y;
+        }
+        if (y + height > usable.y + usable.height) {
+            y = pointer.y - height;
+        }
+        if (y < usable.y) {
+            y = usable.y;
+        }
+        if (y + height > usable.y + usable.height) {
+            y = Math.max(usable.y, usable.y + usable.height - height);
+        }
+        return new Point(x, y);
     }
 }
