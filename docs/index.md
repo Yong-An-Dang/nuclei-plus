@@ -24,7 +24,9 @@ See [the security file](https://github.com/Yong-An-Dang/nuclei-plus/security/pol
 - [x] 支持配置管理
 - [x] 支持模板管理
 - [x] 支持模板编辑
-- [x] 支持国际化，默认 `zh_CN`
+- [x] 支持国际化，默认 `zh_CN`，可在设置中切换 English 或跟随系统
+- [x] 适配 ProjectDiscovery nuclei 命令行 v3.11.1
+- [x] 支持系统托盘
 - [x] 支持多种网络空间引擎接口搜索
 
 ## :fontawesome-brands-guilded: 项目构建
@@ -47,11 +49,11 @@ See [the security file](https://github.com/Yong-An-Dang/nuclei-plus/security/pol
 
 ## :material-download: 下载安装
 
-> 暂无可安装版本
+当前正式版本：`v7.5.21`。
 
-1. 跨平台运行文件： `jar`
+1. 跨平台运行文件： `jar`，[下载最新版本](https://github.com/Yong-An-Dang/nuclei-plus/releases/latest)
 1. <del>Windows平台安装包：`exe`</del>
-1. 其他平台暂无安装包，请使用 `jar` 包，[去下载](https://github.com/Yong-An-Dang/nuclei-plus)
+1. 其他平台暂无安装包，请使用 `jar` 包
 
 
 

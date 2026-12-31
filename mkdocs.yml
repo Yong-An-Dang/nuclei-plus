@@ -163,6 +163,7 @@ nav:
   - 主页:
       - index.md
       - 项目背景: background.md
+      - 更新记录: changelog.md
   - 指南:
       - guide/index.md
       - 安装: guide/install.md

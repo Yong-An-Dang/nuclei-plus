@@ -39,8 +39,11 @@
 ## :simple-openjdk: 运行条件
 
 - JDK11+
-- [projectdiscovery/nuclei](https://github.com/projectdiscovery/nuclei)
-  - 需把 `nuclei` 可执行文件放置到工作空间的 `bin` 目录中。
+- [projectdiscovery/nuclei](https://github.com/projectdiscovery/nuclei/releases) **v3.11.1+**（需 v3.x）
+  - 需把 `nuclei` 可执行文件放置到工作空间的 `bin` 目录中，或放入 `PATH`，也可以通过 `nuclei.bin.path` 指定。
+  - nuclei v3 已移除 `-json`，请使用 `-jsonl`，或配置项 `jsonl`。
+  - 建议用 `omit-raw` 替代已弃用的 `include-rr`。
+  - 启动时会检测本机 nuclei 版本，并显示在状态栏。
 
 
 
